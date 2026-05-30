@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playbook de Prompt Engineering — Acelerador Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0c0f;
+  --surface: #13141a;
+  --surface2: #1a1c24;
+  --border: #23252f;
+  --border2: #2e3040;
+  --teal: #2dd4bf;
+  --teal-dim: rgba(45,212,191,.1);
+  --gold: #fbbf24;
+  --gold-dim: rgba(251,191,36,.08);
+  --coral: #fb923c;
+  --coral-dim: rgba(251,146,60,.08);
+  --blue: #60a5fa;
+  --blue-dim: rgba(96,165,250,.08);
+  --green: #4ade80;
+  --green-dim: rgba(74,222,128,.08);
+  --purple: #c084fc;
+  --purple-dim: rgba(192,132,252,.08);
+  --text: #e8e9ef;
+  --text2: #7c7f96;
+  --text3: #44465a;
+  --mono: 'DM Mono', monospace;
+  --title: 'Syne', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:13px;line-height:1.7;min-height:100vh}
+
+/* ── HEADER ── */
+.header{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:28px 40px;position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(12px);
+}
+.header-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{font-family:var(--title);font-size:16px;font-weight:800;color:var(--teal);letter-spacing:-.02em}
+.logo span{color:var(--text2);font-weight:400}
+.header-count{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);background:var(--surface2);border:1px solid var(--border2);padding:5px 12px;border-radius:4px}
+
+/* ── HERO ── */
+.hero{max-width:960px;margin:0 auto;padding:56px 40px 32px}
+.hero-eyebrow{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:16px}
+.hero-title{font-family:var(--title);font-size:clamp(32px,5vw,52px);font-weight:800;line-height:1.05;color:var(--text);margin-bottom:16px}
+.hero-title em{color:var(--gold);font-style:normal}
+.hero-desc{font-size:13px;color:var(--text2);max-width:540px;line-height:1.8;margin-bottom:32px}
+
+/* ── FILTERS ── */
+.filters{max-width:960px;margin:0 auto;padding:0 40px 40px;display:flex;gap:8px;flex-wrap:wrap}
+.filter-btn{
+  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  padding:7px 16px;border-radius:6px;border:1px solid var(--border2);
+  background:var(--surface);color:var(--text2);cursor:pointer;transition:all .15s;
+}
+.filter-btn:hover,.filter-btn.active{border-color:currentColor}
+.filter-btn[data-area="all"].active{color:var(--teal);border-color:var(--teal);background:var(--teal-dim)}
+.filter-btn[data-area="marketing"].active{color:var(--coral);border-color:var(--coral);background:var(--coral-dim)}
+.filter-btn[data-area="vendas"].active{color:var(--blue);border-color:var(--blue);background:var(--blue-dim)}
+.filter-btn[data-area="financas"].active{color:var(--gold);border-color:var(--gold);background:var(--gold-dim)}
+.filter-btn[data-area="rh"].active{color:var(--green);border-color:var(--green);background:var(--green-dim)}
+.filter-btn[data-area="estrategia"].active{color:var(--purple);border-color:var(--purple);background:var(--purple-dim)}
+
+/* ── MAIN ── */
+.main{max-width:960px;margin:0 auto;padding:0 40px 80px}
+
+/* ── SECTION HEADER ── */
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;margin-top:48px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.section-badge{font-family:var(--title);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:4px}
+.section-title{font-family:var(--title);font-size:16px;font-weight:700;color:var(--text)}
+.section-count{font-size:11px;color:var(--text3);margin-left:auto}
+
+/* ── PROMPT CARD ── */
+.prompt-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  overflow:hidden;margin-bottom:12px;transition:border-color .2s;
+}
+.prompt-card:hover{border-color:var(--border2)}
+.card-header{display:flex;align-items:center;gap:12px;padding:16px 20px 12px;cursor:pointer}
+.card-num{font-family:var(--title);font-size:11px;font-weight:700;color:var(--text3);width:24px;flex-shrink:0}
+.card-title{font-family:var(--title);font-size:13px;font-weight:700;color:var(--text);flex:1}
+.card-use{font-size:11px;color:var(--text2);margin-left:auto;white-space:nowrap;display:none}
+.card-toggle{font-size:16px;color:var(--text3);transition:transform .2s;flex-shrink:0}
+.prompt-card.open .card-toggle{transform:rotate(180deg)}
+.card-body{display:none;padding:0 20px 20px}
+.prompt-card.open .card-body{display:block}
+.prompt-box{
+  background:var(--surface2);border:1px solid var(--border2);border-radius:8px;
+  padding:16px 18px;font-size:12.5px;line-height:1.85;color:var(--text);
+  white-space:pre-wrap;word-break:break-word;margin-bottom:14px;
+  border-left:3px solid currentColor;
+}
+.card-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.meta-block{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px 14px}
+.meta-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.meta-text{font-size:12px;color:var(--text2);line-height:1.6}
+.copy-btn{
+  font-family:var(--mono);font-size:11px;font-weight:600;padding:8px 18px;
+  border-radius:6px;border:1px solid var(--border2);background:var(--surface2);
+  color:var(--text2);cursor:pointer;transition:all .15s;float:right;
+}
+.copy-btn:hover{border-color:var(--teal);color:var(--teal)}
+.copy-btn.ok{border-color:var(--green);color:var(--green)}
+
+/* colors per area */
+.marketing .prompt-box{border-left-color:var(--coral);color:var(--text)}
+.marketing .section-badge{background:var(--coral-dim);border:1px solid rgba(251,146,60,.3);color:var(--coral)}
+.marketing .meta-label{color:var(--coral)}
+.vendas .prompt-box{border-left-color:var(--blue)}
+.vendas .section-badge{background:var(--blue-dim);border:1px solid rgba(96,165,250,.3);color:var(--blue)}
+.vendas .meta-label{color:var(--blue)}
+.financas .prompt-box{border-left-color:var(--gold)}
+.financas .section-badge{background:var(--gold-dim);border:1px solid rgba(251,191,36,.3);color:var(--gold)}
+.financas .meta-label{color:var(--gold)}
+.rh .prompt-box{border-left-color:var(--green)}
+.rh .section-badge{background:var(--green-dim);border:1px solid rgba(74,222,128,.3);color:var(--green)}
+.rh .meta-label{color:var(--green)}
+.estrategia .prompt-box{border-left-color:var(--purple)}
+.estrategia .section-badge{background:var(--purple-dim);border:1px solid rgba(192,132,252,.3);color:var(--purple)}
+.estrategia .meta-label{color:var(--purple)}
+
+.hidden{display:none!important}
+
+/* ── FOOTER ── */
+.footer{border-top:1px solid var(--border);padding:24px 40px;text-align:center;font-size:11px;color:var(--text3)}
+@media(max-width:600px){
+  .header,.hero,.filters,.main{padding-left:20px;padding-right:20px}
+  .card-meta{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">Acelerador Digital <span>/ Playbook de Prompts</span></div>
+    <span class="header-count">50 prompts · 5 áreas</span>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-eyebrow">Objeto de Aprendizagem 02 · Saint Paul 2026</div>
+  <h1 class="hero-title">Playbook de<br><em>Prompt Engineering</em></h1>
+  <p class="hero-desc">50 prompts profissionais prontos para copiar e colar, organizados em 5 áreas de negócio. Cada prompt usa o framework CIRF e inclui variáveis em colchetes para personalizar com os dados da sua empresa.</p>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" data-area="all">Todos (50)</button>
+  <button class="filter-btn" data-area="marketing">📣 Marketing (10)</button>
+  <button class="filter-btn" data-area="vendas">💬 Vendas (10)</button>
+  <button class="filter-btn" data-area="financas">📊 Finanças (10)</button>
+  <button class="filter-btn" data-area="rh">👥 RH (10)</button>
+  <button class="filter-btn" data-area="estrategia">🎯 Estratégia (10)</button>
+</div>
+
+<div class="main" id="main">
+
+<!-- ══ MARKETING ══ -->
+<div class="section-block marketing" data-section="marketing">
+  <div class="section-header">
+    <span class="section-badge">Marketing</span>
+    <span class="section-title">Conteúdo, Copy e Branding</span>
+    <span class="section-count">10 prompts</span>
+  </div>
+
+  <div class="prompt-card marketing" data-area="marketing">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">01</span>
+      <span class="card-title">Matriz de Conteúdo Mensal</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Atue como estrategista de conteúdo especializado em PMEs. Minha empresa: [DESCREVA]. Público: [PERFIL]. Tom de voz: [3 ADJETIVOS]. Crie uma matriz de conteúdo para os próximos 30 dias com 12 posts (3 por semana). Para cada post: tipo (educativo/venda/bastidores/prova social), tema específico, gancho de abertura e 1 sugestão visual. Formato: tabela com colunas — Semana / Dia / Tipo / Tema / Gancho / Visual."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Início de cada mês para planejar todo o conteúdo de uma vez com consistência de tom.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Adicione a brand persona (Prompt 03) como contexto antes deste para máxima consistência.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card marketing" data-area="marketing">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">02</span>
+      <span class="card-title">Copy para Meta Ads — 3 variações</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie 3 versões de anúncio para Meta Ads. Empresa: [DESCREVA]. Produto/serviço: [DESCREVA OFERTA]. Objetivo: [LEADS/VENDAS/TRÁFEGO]. Para cada versão: (1) Headline (máx. 40 caracteres), (2) Texto principal (máx. 125 caracteres), (3) CTA, (4) Sugestão de segmentação de público. Versão A: tom urgência. Versão B: tom curiosidade. Versão C: tom prova social."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Criar variações para testes A/B sem precisar de redator especializado.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Teste as 3 versões com orçamento mínimo por 3 dias antes de escalar a vencedora.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card marketing" data-area="marketing">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">03</span>
+      <span class="card-title">Brand Persona Completa</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Atue como consultor de branding sênior. Crie a brand persona completa da minha empresa: (1) tom de voz em 3 adjetivos, (2) 5 palavras que SEMPRE usamos, (3) 5 palavras que NUNCA usamos, (4) 2 exemplos de resposta a reclamação de cliente, (5) 1 exemplo de resposta que NÃO faríamos. Empresa: [NOME]. Produto/serviço: [DESCREVA]. Público: [PERFIL]. Valores: [3 VALORES]. Canal principal: [WHATSAPP/INSTAGRAM/EMAIL]."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Criar o documento base de identidade antes de configurar qualquer automação de comunicação.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Cole o resultado como instrução fixa no início de todos os prompts de marketing e atendimento.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card marketing" data-area="marketing">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">04</span>
+      <span class="card-title">Sequência de E-mail Nurturing (5 e-mails)</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie uma sequência de 5 e-mails de nurturing para leads que ainda não compraram. Empresa: [DESCREVA]. Produto/serviço: [DESCREVA]. Objeção principal do lead: [QUAL É O MEDO/DÚVIDA]. Tom: [ADJETIVOS DA BRAND PERSONA]. E-mail 1 (dia 1): valor imediato sem venda. E-mail 2 (dia 3): caso de sucesso real. E-mail 3 (dia 7): objeção respondida. E-mail 4 (dia 12): escassez/urgência. E-mail 5 (dia 15): última chance. Cada e-mail: assunto + corpo (máx. 150 palavras) + CTA."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Leads frios vindos do chatbot de triagem que não tinham urgência ou orçamento no momento.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Configure no Make/Zapier para disparar automaticamente após a triagem classificar como "lead frio".</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card marketing" data-area="marketing">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">05</span>
+      <span class="card-title">Legenda para Instagram com Gancho</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie uma legenda para Instagram sobre o tema: [TEMA]. Empresa: [DESCREVA]. Tom: [ADJETIVOS]. Estrutura obrigatória: (1) Gancho na primeira linha (máx. 120 caracteres, deve parar o scroll), (2) Desenvolvimento em 3 parágrafos curtos (máx. 60 palavras cada), (3) CTA claro no final, (4) 5 hashtags relevantes. Total: máx. 300 palavras. Crie 2 versões: uma mais educativa e uma mais emocional."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Produção em escala de legendas mantendo consistência de tom e qualidade de copywriting.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">O gancho é tudo — peça ao menos 5 opções de primeira linha e escolha a mais instigante.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card marketing" data-area="marketing">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">06</span>
+      <span class="card-title">Roteiro de Reels (60 segundos)</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie um roteiro para Reels de 60 segundos sobre: [TEMA]. Empresa: [DESCREVA]. Formato: (1) Gancho visual/verbal (0–3 seg), (2) Problema que o vídeo resolve (3–10 seg), (3) Desenvolvimento com 3 pontos práticos (10–50 seg), (4) CTA final (50–60 seg). Para cada cena: narração exata + descrição do visual + texto na tela (máx. 5 palavras). Tom: [FORMAL/INFORMAL/EDUCATIVO]."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Planejamento de vídeos curtos educativos ou de produto para Instagram e TikTok.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Grave com câmera do celular + tripé. O roteiro já cuida da estrutura — não precisa improvisar.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card marketing" data-area="marketing">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">07</span>
+      <span class="card-title">Resposta a Avaliação Negativa</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Atue como especialista em gestão de reputação digital. Empresa: [TIPO]. Avaliação negativa recebida: [COLE O TEXTO]. Crie 2 versões de resposta que: (1) reconhecem o problema sem admitir culpa jurídica, (2) demonstram que a empresa se importa, (3) oferecem solução ou próximo passo, (4) são escritas no tom [ADJETIVOS DA BRAND PERSONA]. Versão A: formal. Versão B: empática e próxima. Máx. 100 palavras cada."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Resposta imediata a avaliações negativas no Google, Reclame Aqui ou redes sociais.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Responder em menos de 24h aumenta a percepção de credibilidade mesmo que a solução demore mais.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card marketing" data-area="marketing">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">08</span>
+      <span class="card-title">Calendário Editorial Sazonal</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie um calendário editorial para o mês de [MÊS/ANO] considerando datas comemorativas relevantes para o meu negócio. Empresa: [DESCREVA]. Produto/serviço: [DESCREVA]. Liste todas as datas relevantes do mês com: (1) data, (2) tema sugerido, (3) tipo de conteúdo, (4) call to action, (5) urgência (alta/média/baixa). Inclua também 4 pautas atemporais de autoridade para completar a grade."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Planejamento antecipado de conteúdo sazonal para não perder datas estratégicas de venda.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Combine com o Prompt 01 (Matriz) — use este para identificar as datas e aquele para detalhar cada post.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card marketing" data-area="marketing">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">09</span>
+      <span class="card-title">Análise de Performance de Conteúdo</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Analise a performance dos meus conteúdos do último mês e dê recomendações. Dados: [COLE AS MÉTRICAS DO INSTAGRAM/META: alcance, impressões, engajamento, salvamentos por post]. Identifique: (1) os 3 formatos com melhor engajamento, (2) os temas que geraram mais salvamentos, (3) o melhor horário de postagem com base nos dados, (4) 3 ajustes específicos para o próximo mês. Formato: diagnóstico direto sem teoria."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Revisão mensal de estratégia de conteúdo baseada em dados reais, não intuição.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Exporte os dados do Meta Business Suite em CSV e cole o resumo no prompt — resultados bem mais precisos.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card marketing" data-area="marketing">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">10</span>
+      <span class="card-title">Script de Depoimento para Cliente</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie um roteiro de 5 perguntas para coletar depoimentos de clientes que possam ser usados como prova social em anúncios e redes sociais. Produto/serviço: [DESCREVA]. As perguntas devem extrair: (1) a situação antes de contratar, (2) o problema específico que tinha, (3) o momento em que percebeu resultado, (4) o resultado concreto em números ou tempo, (5) indicaria para quem. Tom: conversa natural, não entrevista formal."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Coletar depoimentos estruturados que funcionam como copy de vendas autêntico.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Envie as perguntas via WhatsApp e peça respostas em áudio — mais natural e mais poderoso que texto.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VENDAS ══ -->
+<div class="section-block vendas" data-section="vendas">
+  <div class="section-header">
+    <span class="section-badge">Vendas</span>
+    <span class="section-title">Chatbot, Objeções e Propostas</span>
+    <span class="section-count">10 prompts</span>
+  </div>
+
+  <div class="prompt-card vendas" data-area="vendas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">11</span>
+      <span class="card-title">Script de Chatbot de Triagem (3 perguntas)</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Você é o assistente virtual da empresa [NOME]. Seu objetivo é qualificar, não vender. Faça exatamente 3 perguntas sequenciais, uma de cada vez: (1) Qual é o seu problema principal? (2) Qual a urgência — imediato, em 1 mês ou sem prazo? (3) Você já tem um orçamento definido? Se urgência = imediato E orçamento = sim: 'Ótimo! Vou conectar você com um especialista agora: [LINK WHATSAPP]'. Se não: 'Entendido! Vou te enviar material gratuito: [LINK]'. Tom: [ADJETIVOS DA BRAND PERSONA]."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Instrução de sistema do ManyChat para triagem automática de leads 24 horas por dia.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Teste enviando mensagem para o próprio número antes de ativar para clientes reais.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card vendas" data-area="vendas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">12</span>
+      <span class="card-title">Quebra de Objeções — Top 5</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Atue como especialista em vendas consultivas. Produto/serviço: [DESCREVA]. Preço: R$[VALOR]. Para cada uma das 5 objeções abaixo, crie uma resposta que: reconhece a objeção, reposiciona o valor e sugere próximo passo. Objeções: (1) 'Está caro', (2) 'Preciso pensar', (3) 'Vou consultar meu sócio', (4) 'Já tenho um fornecedor', (5) 'Não é o momento certo'. Tom: [ADJETIVOS]. Formato: pergunta do cliente + resposta completa."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Treinamento de equipe de vendas e criação de manual de objeções padrão.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Adicione ao WhatsApp do vendedor como mensagens salvas para acesso rápido durante atendimento.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card vendas" data-area="vendas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">13</span>
+      <span class="card-title">Proposta Comercial Automatizada</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie uma proposta comercial profissional. Cliente: [NOME/EMPRESA]. Problema do cliente: [DESCREVA]. Solução oferecida: [DESCREVA]. Investimento: R$[VALOR]. Prazo de entrega: [PRAZO]. Inclua: (1) Resumo executivo (3 linhas), (2) Diagnóstico do problema, (3) Solução proposta com 3 benefícios mensuráveis, (4) Investimento com justificativa de valor, (5) Próximos passos, (6) Validade da proposta. Tom: profissional e confiante, sem jargão."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Gerar propostas personalizadas em minutos mantendo padrão profissional em todas as negociações.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Envie em PDF (exporte do Google Docs) e acompanhe com áudio de voz no WhatsApp explicando os pontos principais.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card vendas" data-area="vendas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">14</span>
+      <span class="card-title">Follow-up de Proposta Enviada</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie 3 mensagens de follow-up para enviar após proposta sem retorno. Cliente: [NOME]. Proposta enviada há: [N] dias. Valor: R$[VALOR]. Mensagem 1 (2 dias depois): check-in leve, sem pressão. Mensagem 2 (5 dias depois): agrega valor com informação relevante + pergunta direta. Mensagem 3 (10 dias depois): cria senso de urgência real sem ser agressivo. Formato: WhatsApp, máx. 80 palavras cada. Tom: [ADJETIVOS DA BRAND PERSONA]."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Sequência de acompanhamento sistemático que mantém o relacionamento sem pressionar.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Configure no Make/Zapier para disparar automaticamente X dias após a proposta ser marcada como "enviada" no CRM.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card vendas" data-area="vendas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">15</span>
+      <span class="card-title">Script de Reativação de Cliente Inativo</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie um script de reativação para clientes que não compram há [N] meses. Empresa: [DESCREVA]. Produto: [DESCREVA]. Motivos comuns de inatividade: [LISTE]. O script deve: (1) reconhecer o tempo sem contato sem pedir desculpas, (2) entregar valor imediato (dica, novidade ou oferta), (3) fazer uma pergunta que abre conversa, (4) facilitar o retorno com CTA específico. Formato: WhatsApp, 3 mensagens em sequência de 3 dias. Tom: [ADJETIVOS]."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Campanha mensal de reativação para base de clientes que parou de comprar.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Reativar cliente inativo custa 5x menos do que adquirir novo. Priorize essa ação antes de aumentar investimento em tráfego pago.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card vendas" data-area="vendas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">16</span>
+      <span class="card-title">Análise de Pipeline de Vendas</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Analise meu pipeline de vendas e identifique gargalos. Dados do CRM: [COLE NÚMERO DE LEADS EM CADA ETAPA: prospecção / qualificação / proposta / negociação / fechamento]. Taxa de conversão atual: [%]. Ticket médio: R$[VALOR]. Identifique: (1) qual etapa tem maior perda de leads, (2) qual é a taxa de conversão ideal para meu setor, (3) quais 3 ações aumentariam a conversão na etapa problemática, (4) previsão de faturamento dos próximos 30 dias com o pipeline atual."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Revisão quinzenal do funil de vendas para identificar onde estão sendo perdidas oportunidades.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Exporte do CRM (RD Station, HubSpot, Pipedrive) e cole os números diretamente — análise em segundos.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card vendas" data-area="vendas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">17</span>
+      <span class="card-title">Upsell e Cross-sell Personalizado</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie uma estratégia de upsell e cross-sell para meus clientes atuais. Produto principal: [DESCREVA]. Produtos/serviços adicionais disponíveis: [LISTE]. Perfil do cliente que já comprou: [DESCREVA]. Para cada produto adicional: (1) qual cliente está mais propenso a comprar, (2) qual é o momento ideal para a oferta (logo após compra / após X dias / quando tiver resultado Y), (3) script de abordagem em 3 linhas. Tom: consultivo, não agressivo."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Aumentar o LTV de clientes existentes sem precisar adquirir novos leads.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">O momento de maior abertura para upsell é logo após o cliente ter o primeiro resultado — aproveite esse pico de satisfação.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card vendas" data-area="vendas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">18</span>
+      <span class="card-title">Roteiro de Apresentação Comercial</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie um roteiro de apresentação comercial de 15 minutos. Empresa vendedora: [DESCREVA]. Cliente prospectado: [NOME/SETOR]. Problema que resolve: [DESCREVA]. Estrutura: (1) Abertura com pergunta ou dado impactante (1 min), (2) Diagnóstico do problema do cliente (3 min), (3) Apresentação da solução com demonstração (6 min), (4) Casos de sucesso com números (3 min), (5) Proposta e próximos passos (2 min). Inclua transições naturais entre cada bloco."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Reuniões de vendas consultivas B2B ou apresentações de serviços para clientes de maior ticket.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Personalize a seção "diagnóstico do problema" com informações públicas sobre a empresa do cliente antes da reunião.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card vendas" data-area="vendas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">19</span>
+      <span class="card-title">NPS e Coleta de Feedback Estruturado</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie uma pesquisa de satisfação (NPS) para enviar após [ENTREGA DO PRODUTO/SERVIÇO]. Produto/serviço: [DESCREVA]. A pesquisa deve ter: (1) pergunta NPS (de 0 a 10, qual a probabilidade de indicar), (2) 1 pergunta aberta para promotores (nota 9-10), (3) 1 pergunta aberta para neutros (nota 7-8), (4) 2 perguntas abertas para detratores (nota 0-6). Adicione mensagem de abertura e encerramento. Formato: WhatsApp, máx. 5 mensagens em sequência."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Monitoramento sistemático de satisfação com geração automática de casos de sucesso para marketing.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Configure no Make para disparar automaticamente 3 dias após conclusão de cada entrega marcada no CRM.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card vendas" data-area="vendas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">20</span>
+      <span class="card-title">Análise de Motivos de Perda de Vendas</span>
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="prompt-box">"Analise os motivos de perda de negócios do último mês e sugira ações. Dados: [LISTE OS NEGÓCIOS PERDIDOS COM: valor, etapa em que perdeu, motivo declarado pelo cliente]. Identifique: (1) padrões nos motivos de perda, (2) qual etapa do funil concentra mais perdas, (3) se os motivos são de pricing, concorrência, proposta ou timing, (4) 3 mudanças no processo que reduziriam as perdas. Formato: diagnóstico direto com plano de ação."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Revisão mensal de negócios perdidos para identificar padrões e ajustar estratégia de vendas.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Registre sempre o motivo de perda no CRM no momento em que ocorre — dados imprecisos geram análises imprecisas.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FINANÇAS ══ -->
+<div class="section-block financas" data-section="financas">
+  <div class="section-header">
+    <span class="section-badge">Finanças</span>
+    <span class="section-title">Caixa, Indicadores e Decisão</span>
+    <span class="section-count">10 prompts</span>
+  </div>
+
+  <div class="prompt-card financas" data-area="financas">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">21</span><span class="card-title">Análise Completa de Fluxo de Caixa</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Atue como analista financeiro especializado em PMEs. Analise meus dados e diga: (1) margem líquida atual e se está adequada para meu setor, (2) os 3 maiores consumidores de margem, (3) resultado projetado em 3 meses no ritmo atual, (4) primeira ação para melhorar. Dados: Faturamento bruto: R$[X]. Impostos: R$[X]. Inadimplência: R$[X]. Custos fixos: R$[X]. Custos variáveis: R$[X]. Setor: [DESCREVA]."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Diagnóstico financeiro mensal antes de qualquer decisão de investimento ou contratação.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Combine com a Aba 3 (Indicadores) do Simulador Financeiro para validar os números automaticamente.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card financas" data-area="financas">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">22</span><span class="card-title">Cálculo e Interpretação de CAC e LTV</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Calcule meu CAC e LTV e interprete o resultado. Dados: Investimento em marketing e vendas no último mês: R$[X]. Novos clientes adquiridos: [N]. Ticket médio: R$[X]. Frequência de compra/mês: [N]. Tempo médio de retenção: [N] meses. Calcule CAC, LTV e relação LTV/CAC. Diga se a relação está adequada (ideal: acima de 3) e sugira 2 ações concretas para melhorá-la se necessário."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Monitoramento mensal da saúde da aquisição de clientes e eficiência de marketing.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Se LTV/CAC < 3, aumente o LTV (retenção) antes de ampliar investimento em aquisição de novos clientes.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card financas" data-area="financas">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">23</span><span class="card-title">Precificação de Produto ou Serviço</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Ajude-me a precificar corretamente meu produto/serviço. Custo direto para entregar: R$[X]. Horas de trabalho envolvidas: [N] horas a R$[X]/h. Custos fixos mensais rateados por cliente: R$[X]. Margem desejada: [%]. Preço dos concorrentes diretos: R$[X] a R$[X]. Crie 3 opções de precificação com justificativa, margem resultante e posicionamento de cada uma. Setor: [DESCREVA]. Público: [DESCREVA]."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Revisão de preços ou lançamento de novo produto/serviço com análise de margem real.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">A opção intermediária das 3 geradas tende a ser a mais equilibrada entre margem e conversão — teste-a primeiro.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card financas" data-area="financas">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">24</span><span class="card-title">Simulação de Cenários Financeiros</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Simule 3 cenários para os próximos 6 meses. Dados base: [COLE DADOS DO SIMULADOR OU INFORME: faturamento, custos fixos, custos variáveis, margem atual]. PESSIMISTA: queda de 15% no faturamento, aumento de 10% nos custos fixos. BASE: crescimento de 5%/mês, custos estáveis. OTIMISTA: crescimento de 20%/mês, automação reduz custos variáveis em 15%. Para cada: lucro acumulado, ponto de equilíbrio e decisão estratégica recomendada."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Antes de contratar, comprar equipamento, abrir nova unidade ou fazer qualquer investimento significativo.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">O Simulador Financeiro (Aba 2) calcula automaticamente — use este prompt para análise qualitativa complementar.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card financas" data-area="financas">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">25</span><span class="card-title">Diagnóstico de Ponto de Equilíbrio</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Calcule meu ponto de equilíbrio e dê diagnóstico acionável. Dados: Custos fixos mensais: R$[X] (aluguel: R$[X], folha: R$[X], outros: R$[X]). Margem de contribuição média: [%]. Faturamento atual: R$[X]. Calcule: (1) ponto de equilíbrio em reais, (2) unidades/vendas necessárias, (3) distância percentual entre faturamento atual e ponto de equilíbrio, (4) qual corte de custo ou aumento de faturamento teria maior impacto imediato."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Quando as margens estão apertadas ou antes de planejar qualquer expansão de operação.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Faturamento menos de 20% acima do ponto de equilíbrio = zona de risco. Qualquer queda pode gerar prejuízo.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card financas" data-area="financas">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">26</span><span class="card-title">ROI de Investimento em Automação</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Calcule o ROI da seguinte automação. Processo: [DESCREVA]. Antes: [N] horas/mês × R$[custo/hora] + custos adicionais: R$[X]. Depois (estimado): redução de [%] nas horas + eliminação de: [descreva erros/perdas]. Custo da ferramenta: R$[X]/mês. Custo de implementação: R$[X]. Calcule: custo atual mensal, economia projetada, ROI líquido mensal e payback em meses. Se payback < 3 meses, classifique como investimento sólido."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Justificar internamente qualquer investimento em automação com dados financeiros concretos.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Use também a Calculadora de ROI (Objeto 06 do curso) que faz esses cálculos automaticamente com interface visual.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card financas" data-area="financas">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">27</span><span class="card-title">Análise de Inadimplência</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Analise minha situação de inadimplência e sugira estratégia de cobrança. Dados: Faturamento mensal: R$[X]. Taxa de inadimplência atual: [%]. Valor total em aberto: R$[X]. Prazo médio de atraso: [N] dias. Perfil dos inadimplentes: [DESCREVA — pessoa física/jurídica, ticket, setor]. Crie: (1) protocolo de cobrança em 3 etapas com timing e tom de cada mensagem, (2) proposta de parcelamento que preserve o relacionamento, (3) critério para acionar cobrança jurídica."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Estruturar processo de cobrança sistemático sem desgastar o relacionamento com clientes.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Configure no Make para disparar automaticamente após X dias de atraso registrado no sistema de cobranças.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card financas" data-area="financas">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">28</span><span class="card-title">Relatório Gerencial para Sócios</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Transforme estes dados financeiros brutos em um relatório gerencial para apresentar a sócios ou investidores. Dados do mês: [COLE OS NÚMEROS: faturamento, custos, lucro, inadimplência, novos clientes, churn]. Crie um relatório com: (1) resumo executivo em 5 linhas, (2) destaques positivos do mês, (3) pontos de atenção, (4) comparação com mês anterior (variação %), (5) projeção para o próximo mês, (6) decisões recomendadas. Tom: objetivo, sem jargão contábil."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Reuniões mensais de resultados com sócios, investidores ou conselho consultivo.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">A Aba 4 do Simulador Financeiro já gera o prompt com seus dados — cole aqui para o relatório final.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card financas" data-area="financas">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">29</span><span class="card-title">Análise de Viabilidade de Contratação</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Analise se devo contratar mais um funcionário. Dados atuais: Faturamento: R$[X]. Margem líquida: [%]. Custo total do novo funcionário (salário + encargos + benefícios): R$[X]/mês. Receita adicional que ele poderia gerar ou custo que substituiria: R$[X]. Calcule: (1) impacto no ponto de equilíbrio, (2) quantos meses leva para a contratação ser neutra no caixa, (3) qual faturamento mínimo é necessário para a contratação ser lucrativa, (4) recomendação: contratar agora, em X meses, ou terceirizar."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Antes de qualquer decisão de contratação — transforma intuição em cálculo concreto.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Compare o custo da contratação com o custo de automatizar a mesma função — frequentemente a automação tem payback em menos de 3 meses.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card financas" data-area="financas">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">30</span><span class="card-title">Conversa com Dados via Julius AI</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Analise minha planilha financeira e responda: (1) Qual foi o mês com melhor margem líquida e por quê? (2) Qual categoria de custo cresceu mais proporcionalmente? (3) Se o faturamento aumentar 15% mantendo custos fixos estáveis, qual será o novo lucro líquido? (4) Identifique qualquer anomalia ou padrão a investigar. Apresente com números exatos da planilha e gráficos simples quando relevante."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Cole no Julius AI (julius.ai) após conectar seu Google Sheets para análise com dados reais da planilha.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Use o prompt gerado automaticamente na Aba 4 do Simulador para análises ainda mais personalizadas com seus dados.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RH ══ -->
+<div class="section-block rh" data-section="rh">
+  <div class="section-header">
+    <span class="section-badge">RH</span>
+    <span class="section-title">Recrutamento, Desenvolvimento e Gestão</span>
+    <span class="section-count">10 prompts</span>
+  </div>
+
+  <div class="prompt-card rh" data-area="rh">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">31</span><span class="card-title">Descrição de Cargo Completa</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie uma descrição de cargo profissional para: [NOME DO CARGO]. Empresa: [DESCREVA]. Salário/faixa: R$[X]. Inclua: (1) resumo do cargo em 3 linhas, (2) responsabilidades principais (8–10 itens), (3) competências técnicas obrigatórias, (4) competências técnicas desejáveis, (5) competências comportamentais (5 itens com comportamento observável), (6) critérios de avaliação no período de experiência, (7) o que oferecemos além do salário. Tom: atrativo e claro, sem jargão corporativo."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Abertura de qualquer vaga — padroniza o processo seletivo e atrai candidatos mais alinhados ao perfil.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">A lista de competências comportamentais com "comportamento observável" já prepara as perguntas de entrevista STAR (Prompt 32).</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card rh" data-area="rh">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">32</span><span class="card-title">Roteiro de Entrevista Método STAR</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie um roteiro de entrevista comportamental usando o método STAR para o cargo de: [CARGO]. As perguntas devem avaliar: [LISTE 5 COMPETÊNCIAS DO CARGO]. Para cada competência, crie: (1) pergunta STAR (Situação, Tarefa, Ação, Resultado), (2) o que buscar na resposta (sinal positivo), (3) sinal de alerta na resposta. Formato: tabela com colunas — Competência / Pergunta STAR / Sinal Positivo / Sinal de Alerta."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Conduzir entrevistas estruturadas que avaliam comportamento real, não discurso ensaiado.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Distribua o roteiro para todos que participam da entrevista — garante avaliação consistente independente do entrevistador.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card rh" data-area="rh">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">33</span><span class="card-title">Plano de Onboarding 30-60-90 Dias</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie um plano de onboarding de 90 dias para o cargo de: [CARGO]. Empresa: [DESCREVA]. Para cada fase, defina: metas claras, atividades de aprendizado, quem é o responsável por cada ação, entregáveis esperados e critérios de avaliação. Fase 1 (dias 1–30): integração e cultura. Fase 2 (dias 31–60): autonomia supervisionada. Fase 3 (dias 61–90): contribuição independente. Inclua reuniões de check-in semanais com perguntas-guia."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Toda nova contratação — reduz insegurança do início e aumenta retenção nos primeiros 6 meses.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Documente o plano no Notion como template — adapte para cada contratação em menos de 30 minutos.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card rh" data-area="rh">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">34</span><span class="card-title">Feedback Estruturado — Método SCI</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Ajude-me a dar feedback estruturado usando o método SCI (Situação, Comportamento, Impacto). Colaborador: [CARGO]. Situação observada: [DESCREVA QUANDO/ONDE]. Comportamento específico: [DESCREVA O QUE FEZ OU DEIXOU DE FAZER]. Impacto: [DESCREVA O EFEITO NO TIME/CLIENTE/RESULTADO]. Crie: (1) roteiro de feedback positivo (reforço), (2) roteiro de feedback de desenvolvimento (melhoria). Para cada: como abrir a conversa, o SCI completo e como encerrar com próximo passo."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Reuniões 1:1 de feedback — transforma conversas desconfortáveis em diálogos produtivos e específicos.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Feedback eficaz é específico (comportamento observável) e imediato (até 48h após o evento). Nunca genérico ou atrasado.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card rh" data-area="rh">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">35</span><span class="card-title">Comunicado Interno Profissional</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie um comunicado interno para o time sobre: [ASSUNTO — mudança de processo / nova política / resultado do mês / celebração]. Empresa: [DESCREVA]. Destinatários: [TODOS / EQUIPE DE VENDAS / LÍDERES]. Tom: [FORMAL/INFORMAL]. O comunicado deve: (1) contextualizar por que está sendo feito, (2) explicar o que muda ou acontece, (3) orientar próximos passos de quem recebe, (4) abrir canal para dúvidas. Formato: e-mail ou mensagem de grupo no WhatsApp. Máx. 200 palavras."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Qualquer comunicação interna relevante — mantém o time alinhado sem reuniões desnecessárias.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Comunicados curtos e diretos têm mais leitura completa do que longos. Nunca passe de 200 palavras para comunicados operacionais.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card rh" data-area="rh">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">36</span><span class="card-title">Plano de Desenvolvimento Individual (PDI)</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie um Plano de Desenvolvimento Individual para: [NOME/CARGO]. Objetivo de desenvolvimento: [DESCREVA A COMPETÊNCIA A DESENVOLVER]. Prazo: [N] meses. Formato: (1) diagnóstico da lacuna atual (o que sabe vs o que precisa saber), (2) 3 ações de aprendizado com prazo e recurso (curso, livro, projeto, mentoria), (3) como medir o progresso mensalmente, (4) reunião de revisão a cada 30 dias com perguntas-guia. Tom: colaborativo, focado em crescimento."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Colaboradores em plano de crescimento ou que precisam desenvolver competência específica para nova função.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">PDI construído junto com o colaborador (não imposto) tem taxa de execução 3x maior. Use este prompt como base e ajuste na conversa.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card rh" data-area="rh">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">37</span><span class="card-title">POP — Procedimento Operacional Padrão</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie um POP (Procedimento Operacional Padrão) para o processo de: [DESCREVA O PROCESSO]. Responsável: [CARGO]. Frequência: [DIÁRIA/SEMANAL/MENSAL]. O POP deve ter: (1) objetivo do processo em 1 linha, (2) quando executar (gatilho), (3) passo a passo numerado com o que fazer em cada etapa, (4) ferramentas/sistemas utilizados, (5) o que fazer se algo der errado (plano B), (6) critério de qualidade (como saber se foi bem feito). Linguagem: simples, sem jargão."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Documentação de qualquer processo repetitivo para garantir que funcione independente de quem executa.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Salve os POPs no Notion como base de conhecimento da empresa. Cada novo contratado acessa e executa sem precisar perguntar.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card rh" data-area="rh">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">38</span><span class="card-title">Avaliação de Desempenho Semestral</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie um formulário de avaliação de desempenho semestral para o cargo de: [CARGO]. A avaliação deve cobrir: (1) metas quantitativas atingidas (com campo para meta vs realizado), (2) competências comportamentais (5 itens com escala de 1 a 5), (3) autoavaliação do colaborador (3 perguntas abertas), (4) avaliação do gestor (3 perguntas abertas), (5) acordos para o próximo semestre. Inclua escala de classificação final: abaixo, dentro ou acima das expectativas."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Ciclos semestrais de avaliação para criar cultura de feedback e desenvolvimento contínuo.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">A autoavaliação antes da avaliação do gestor reduz tensão e aumenta a abertura do colaborador para receber feedback.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card rh" data-area="rh">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">39</span><span class="card-title">Análise de Clima Organizacional</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Analise os resultados da nossa pesquisa de clima e identifique padrões. Dados: [COLE OS RESULTADOS — médias por categoria, comentários abertos, NPS interno]. Empresa: [DESCREVA]. Número de funcionários: [N]. Identifique: (1) os 3 pontos de maior satisfação, (2) os 3 pontos críticos que precisam de ação imediata, (3) se há padrão por área ou cargo, (4) plano de ação de 90 dias para os pontos críticos com responsável e métrica de sucesso."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Após aplicação de pesquisa de clima para transformar dados em plano de ação concreto.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Compartilhe os resultados e o plano de ação com o time — transparência aumenta a confiança e a próxima adesão à pesquisa.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card rh" data-area="rh">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">40</span><span class="card-title">Carta de Oferta Profissional</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie uma carta de oferta profissional para o candidato selecionado. Cargo: [NOME]. Salário: R$[X]. Benefícios: [LISTE]. Data de início: [DATA]. Período de experiência: [N] dias. A carta deve: (1) expressar entusiasmo pela contratação de forma genuína (não genérica), (2) descrever claramente os termos da oferta, (3) mencionar os próximos passos para formalização, (4) ter prazo para resposta. Tom: caloroso e profissional. Formato: e-mail formal com PDF em anexo."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Formalização de ofertas de emprego com profissionalismo que reforça a boa impressão do processo seletivo.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Uma carta de oferta bem escrita reduz desistências de candidatos — eles sentem que tomaram a decisão certa em escolher a empresa.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ESTRATÉGIA ══ -->
+<div class="section-block estrategia" data-section="estrategia">
+  <div class="section-header">
+    <span class="section-badge">Estratégia</span>
+    <span class="section-title">Competição, Análise e Planejamento</span>
+    <span class="section-count">10 prompts</span>
+  </div>
+
+  <div class="prompt-card estrategia" data-area="estrategia">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">41</span><span class="card-title">Análise de Concorrentes — Vulnerabilidades</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Atue como analista de inteligência de mercado sênior. Meu negócio: setor de [SETOR], vendendo para [PÚBLICO]. Liste os 3 principais concorrentes indiretos. Para cada um: (1) identifique uma vulnerabilidade no atendimento ao cliente, (2) sugira como minha empresa pode explorar essa falha de forma ética para ganhar participação de mercado, (3) qual seria o custo e prazo de implementação dessa estratégia. Seja específico — não me dê respostas genéricas."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Planejamento estratégico trimestral ou antes de lançar nova oferta no mercado.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">A palavra "ética" no prompt é intencional — direciona a IA para estratégias sustentáveis de longo prazo, não táticas que viram problema.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card estrategia" data-area="estrategia">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">42</span><span class="card-title">Análise SWOT Assistida por IA</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Realize uma análise SWOT do meu negócio. Empresa: [DESCREVA]. Setor: [DESCREVA]. Dados relevantes: [INCLUA FATURAMENTO, NÚMERO DE CLIENTES, DIFERENCIAIS, PRINCIPAIS DESAFIOS]. Para cada quadrante (Forças, Fraquezas, Oportunidades, Ameaças): liste 5 itens ordenados por relevância. Ao final, crie uma matriz de estratégias: SO (usar forças para aproveitar oportunidades), ST (forças vs ameaças), WO (superar fraquezas com oportunidades), WT (minimizar fraquezas e ameaças)."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Planejamento anual ou semestral — substitui workshops de estratégia de meio dia por análise estruturada em 20 minutos.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Compartilhe o resultado com a equipe e peça validação — eles frequentemente identificam forças e fraquezas que o gestor não vê.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card estrategia" data-area="estrategia">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">43</span><span class="card-title">Análise Profunda do Público-Alvo</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie um perfil detalhado do meu público-alvo. Produto/serviço: [DESCREVA]. Clientes atuais (o que você sabe): [DESCREVA]. Para o perfil, inclua: (1) dados demográficos prováveis, (2) rotina e comportamento de compra, (3) os 3 maiores medos relacionados ao problema que resolvo, (4) os 3 maiores desejos relacionados ao resultado que ofereço, (5) onde passa o tempo online, (6) linguagem que usa (palavras exatas que pesquisa no Google), (7) objeções mais comuns antes de comprar."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Base para criar copy de anúncios, roteiros de vídeo e estratégias de conteúdo que realmente conectam.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">As "palavras exatas que pesquisa no Google" viram as palavras-chave dos seus anúncios e os ganchos dos seus posts.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card estrategia" data-area="estrategia">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">44</span><span class="card-title">Plano de Ação Trimestral (OKRs)</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie um plano de ação trimestral para meu negócio no formato OKR. Contexto: [DESCREVA EMPRESA, FATURAMENTO ATUAL E META]. Crie 3 Objetivos (qualitativos e inspiradores) com 3 Resultados-Chave cada (mensuráveis e com prazo). Para cada Resultado-Chave: (1) métrica de acompanhamento semanal, (2) responsável, (3) ações específicas do primeiro mês para iniciá-lo, (4) sinal de que está no caminho certo na metade do trimestre."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Planejamento de cada novo trimestre com toda a equipe — substitui reuniões de planejamento de 2 dias.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Faça check-in semanal de 15 minutos nos OKRs. Mais do que isso vira burocracia; menos do que isso perde o foco.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card estrategia" data-area="estrategia">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">45</span><span class="card-title">Definição de Proposta de Valor Única</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Ajude-me a definir minha Proposta de Valor Única (UVP). Produto/serviço: [DESCREVA]. Concorrentes principais: [LISTE]. O que fazemos diferente: [DESCREVA]. Público: [DESCREVA]. Crie: (1) UVP em 1 frase (máx. 15 palavras), (2) UVP expandida em 3 linhas, (3) headline para a home do site, (4) headline para anúncio, (5) frase para cartão de visita ou bio de Instagram. Teste cada versão com este critério: o concorrente poderia dizer a mesma coisa? Se sim, não é único — refaça."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Revisão de posicionamento ou lançamento de nova oferta — define o que torna a empresa insubstituível.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">A UVP deve responder em 5 segundos: "Por que devo escolher você e não qualquer outro?" Se a resposta for vaga, refine.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card estrategia" data-area="estrategia">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">46</span><span class="card-title">Mapa de Jornada do Cliente</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Mapeie a jornada completa do meu cliente desde o primeiro contato até a indicação. Produto/serviço: [DESCREVA]. Canais de aquisição: [LISTE]. Mapeie cada etapa: (1) Consciência, (2) Consideração, (3) Decisão, (4) Compra, (5) Uso, (6) Retenção, (7) Indicação. Para cada etapa: touchpoints, emoção do cliente (positiva/negativa), pontos de atrito, oportunidade de melhoria e ferramenta de IA que poderia otimizá-la."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Identificar onde a experiência do cliente está quebrando e priorizar melhorias com maior impacto na retenção.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Entreviste 3 clientes reais após gerar o mapa — eles vão revelar pontos de atrito que você não consegue ver de dentro.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card estrategia" data-area="estrategia">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">47</span><span class="card-title">Análise de Viabilidade de Novo Produto</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Analise a viabilidade de lançar: [DESCREVA O NOVO PRODUTO/SERVIÇO]. Empresa atual: [DESCREVA]. Investimento necessário: R$[X]. Prazo para lançar: [N] meses. Analise: (1) tamanho estimado do mercado, (2) concorrência existente e nível de maturidade, (3) fit com a base de clientes atual, (4) riscos principais (financeiro, operacional, mercado), (5) estimativa de tempo para ponto de equilíbrio, (6) recomendação: lançar agora, testar primeiro com MVP ou adiar."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Antes de qualquer investimento significativo em novo produto — filtra ideias boas de ideias custosas.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Se a IA recomendar "testar com MVP", lance para 10 clientes antes de escalar — o custo de aprender é menor do que o de escalar errado.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card estrategia" data-area="estrategia">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">48</span><span class="card-title">Estratégia de Parcerias e Canais</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Identifique oportunidades de parcerias estratégicas para o meu negócio. Empresa: [DESCREVA]. Produto/serviço: [DESCREVA]. Público: [DESCREVA]. Identifique: (1) 5 tipos de empresas que atendem o mesmo público sem competir diretamente, (2) modelo de parceria viável para cada uma (indicação / co-marketing / white label / canal de distribuição), (3) proposta de valor da parceria para o parceiro (o que ele ganha), (4) como abordar cada tipo com um script de 3 linhas."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Expandir canais de aquisição sem aumentar investimento em tráfego pago.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Parcerias de indicação com comissão de 10–20% geralmente têm CAC menor do que qualquer canal de anúncio pago.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card estrategia" data-area="estrategia">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">49</span><span class="card-title">Diagnóstico de Modelo de Negócio</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Analise o modelo de negócio da minha empresa e identifique oportunidades de melhoria. Descrição: [DESCREVA COMO A EMPRESA GANHA DINHEIRO, QUEM SÃO OS CLIENTES, COMO ENTREGA VALOR]. Faturamento: R$[X]. Margem líquida: [%]. Principal canal de venda: [DESCREVA]. Analise: (1) pontos fortes do modelo atual, (2) dependências críticas (riscos de concentração), (3) oportunidades de receita recorrente, (4) como a IA poderia transformar 1 custo fixo em receita adicional, (5) próximo passo estratégico prioritário."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Revisão anual do modelo de negócio para identificar onde está preso e onde pode escalar.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Receita recorrente (assinatura, manutenção, retainer) é o principal driver de aumento de valuation em PMEs. Busque sempre uma versão recorrente do seu produto/serviço.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+
+  <div class="prompt-card estrategia" data-area="estrategia">
+    <div class="card-header" onclick="toggle(this)"><span class="card-num">50</span><span class="card-title">Plano de Escala — De PME para Empresa Média</span><span class="card-toggle">▾</span></div>
+    <div class="card-body">
+      <div class="prompt-box">"Crie um roadmap de escala para os próximos 24 meses. Situação atual: [FATURAMENTO, NÚMERO DE FUNCIONÁRIOS, PRODUTOS/SERVIÇOS]. Meta de faturamento em 24 meses: R$[X]. Identifique: (1) os 3 principais gargalos que impedem a escala hoje, (2) quais processos precisam ser automatizados antes de contratar mais pessoas, (3) qual estrutura de equipe é necessária para o novo tamanho, (4) quais indicadores acompanhar mensalmente, (5) os 3 marcos que indicam que estou no caminho certo (6, 12 e 24 meses)."</div>
+      <div class="card-meta">
+        <div class="meta-block"><div class="meta-label">Uso ideal</div><div class="meta-text">Empresas que querem sair do modo "operacional" para o modo "estratégico" com crescimento planejado.</div></div>
+        <div class="meta-block"><div class="meta-label">💡 Dica</div><div class="meta-text">Automatize antes de contratar — cada processo automatizado é uma contratação que não precisa acontecer, com payback imediato.</div></div>
+      </div>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="footer">
+  Acelerador Digital · Saint Paul Escola de Negócios · 2026 · Marcela Armiliato · Julia Liebert · Rafaela Custodio · Aymêe Mendes · Beatriz Lasmar
+</div>
+
+<script>
+function toggle(header) {
+  const card = header.closest('.prompt-card');
+  card.classList.toggle('open');
+}
+
+function copyPrompt(btn) {
+  const box = btn.closest('.card-body').querySelector('.prompt-box');
+  navigator.clipboard.writeText(box.innerText).then(() => {
+    btn.textContent = '✓ Copiado!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = 'Copiar prompt'; btn.classList.remove('ok'); }, 2000);
+  });
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const area = btn.dataset.area;
+    document.querySelectorAll('.section-block').forEach(sec => {
+      sec.classList.toggle('hidden', area !== 'all' && sec.dataset.section !== area);
+    });
+    document.querySelectorAll('.prompt-card').forEach(card => {
+      card.classList.toggle('hidden', area !== 'all' && card.dataset.area !== area);
+    });
+  });
+});
+</script>
+</body>
+</html>

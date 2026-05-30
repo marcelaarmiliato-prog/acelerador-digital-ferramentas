@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador Financeiro — Acelerador Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d0f;--surface:#13151c;--surface2:#1c1f28;--border:#222535;--border2:#2d3045;
+  --gold:#fbbf24;--gold-dim:rgba(251,191,36,.1);--gold-deep:rgba(251,191,36,.04);
+  --teal:#2dd4bf;--teal-dim:rgba(45,212,191,.08);
+  --coral:#fb923c;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;
+  --text:#e5e7f0;--text2:#7a7d98;--text3:#383a50;
+  --mono:'DM Mono',monospace;--title:'Syne',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:13px;line-height:1.6;min-height:100vh}
+
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+.logo{font-family:var(--title);font-size:15px;font-weight:800;color:var(--gold)}
+.logo span{color:var(--text2);font-weight:600}
+.badge{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:4px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2)}
+
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--surface);padding:0 28px;position:sticky;top:61px;z-index:99}
+.tab{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:14px 20px;border-bottom:2px solid transparent;color:var(--text2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab:hover:not(.active){color:var(--text)}
+
+/* CONTENT */
+.content{display:none;max-width:960px;margin:0 auto;padding:32px 24px 80px}
+.content.active{display:block}
+
+/* INPUTS SECTION */
+.inputs-bar{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px 24px;margin-bottom:24px}
+.inputs-title{font-family:var(--title);font-size:12px;font-weight:700;color:var(--text2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:16px}
+.inputs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.inp-group label{display:block;font-size:10px;color:var(--text2);margin-bottom:5px;letter-spacing:.04em}
+.inp-row{display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;overflow:hidden;transition:border-color .15s}
+.inp-row:focus-within{border-color:var(--gold)}
+.inp-pre{padding:8px 10px;font-size:11px;color:var(--text2);border-right:1px solid var(--border2);background:var(--bg);white-space:nowrap}
+.inp-row input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--mono);font-size:12px;padding:8px 10px;width:100%}
+.inp-row input::placeholder{color:var(--text3)}
+.recalc-btn{margin-top:16px;padding:10px 24px;border-radius:6px;border:none;background:var(--gold);color:var(--bg);font-family:var(--title);font-size:12px;font-weight:700;cursor:pointer;transition:opacity .15s}
+.recalc-btn:hover{opacity:.85}
+
+/* KPI CARDS */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:22px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+.kpi-label{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin-bottom:6px}
+.kpi-value{font-family:var(--title);font-size:20px;font-weight:800;line-height:1}
+.kpi-sub{font-size:10px;color:var(--text2);margin-top:3px}
+
+/* TABLE */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:auto;margin-bottom:22px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--surface2);padding:10px 14px;text-align:right;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);white-space:nowrap}
+th:first-child{text-align:left}
+td{padding:9px 14px;border-top:1px solid var(--border);text-align:right;color:var(--text2)}
+td:first-child{text-align:left;color:var(--text);font-weight:500}
+tr.total-row td{color:var(--text);font-weight:600;background:var(--surface2)}
+tr.highlight td{background:var(--gold-deep)}
+.pos{color:var(--green)!important}
+.neg{color:var(--red)!important}
+
+/* CENARIOS */
+.cenarios-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.cenario{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px}
+.cenario-title{font-family:var(--title);font-size:12px;font-weight:700;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.cenario.pessimista .cenario-title{color:var(--red)}
+.cenario.base .cenario-title{color:var(--gold)}
+.cenario.otimista .cenario-title{color:var(--green)}
+.cenario-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:8px}
+.cenario-row span:first-child{color:var(--text2)}
+.cenario-row span:last-child{font-weight:600}
+.cenario-total{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.cenario-total .label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text2)}
+.cenario-total .val{font-family:var(--title);font-size:22px;font-weight:800}
+.pessimista .cenario-total .val{color:var(--red)}
+.base .cenario-total .val{color:var(--gold)}
+.otimista .cenario-total .val{color:var(--green)}
+
+/* INDICADORES */
+.indicadores-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:22px}
+.indicador{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 18px}
+.indicador-label{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin-bottom:6px}
+.indicador-value{font-family:var(--title);font-size:24px;font-weight:800;margin-bottom:4px}
+.indicador-desc{font-size:11px;color:var(--text2);line-height:1.5}
+.indicador.ok .indicador-value{color:var(--green)}
+.indicador.warn .indicador-value{color:var(--gold)}
+.indicador.bad .indicador-value{color:var(--red)}
+.indicador.neutral .indicador-value{color:var(--blue)}
+
+/* PROMPT TAB */
+.prompt-box{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:18px;font-size:12px;line-height:1.85;color:var(--text);white-space:pre-wrap;word-break:break-word;margin-bottom:14px;border-left:3px solid var(--gold)}
+.copy-btn{padding:10px 22px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:var(--mono);font-size:11px;cursor:pointer;transition:all .15s}
+.copy-btn:hover{border-color:var(--teal);color:var(--teal)}
+.copy-btn.ok{border-color:var(--green);color:var(--green)}
+
+.section-title{font-family:var(--title);font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px}
+.hint{font-size:11px;color:var(--text2);margin-bottom:16px;line-height:1.7;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:6px;border-left:2px solid var(--gold)}
+
+@media(max-width:640px){.tabs{overflow-x:auto}.cenarios-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Acelerador Digital <span>/ Simulador Financeiro</span></div>
+  <span class="badge">Objeto 07 · Saint Paul 2026</span>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('fluxo')">📈 Fluxo de Caixa</div>
+  <div class="tab" onclick="showTab('cenarios')">🔮 Cenários</div>
+  <div class="tab" onclick="showTab('indicadores')">📊 Indicadores</div>
+  <div class="tab" onclick="showTab('prompt')">🤖 Prompt IA</div>
+</div>
+
+<!-- ── ABA 1: FLUXO DE CAIXA ── -->
+<div id="tab-fluxo" class="content active">
+  <div class="inputs-bar">
+    <div class="inputs-title">Dados do negócio — configure uma vez, use em todos os módulos</div>
+    <div class="inputs-grid">
+      <div class="inp-group"><label>Faturamento bruto/mês</label><div class="inp-row"><span class="inp-pre">R$</span><input type="number" id="fat" value="50000" oninput="recalc()"></div></div>
+      <div class="inp-group"><label>Crescimento mensal</label><div class="inp-row"><span class="inp-pre">%</span><input type="number" id="cresc" value="3" oninput="recalc()"></div></div>
+      <div class="inp-group"><label>Impostos sobre faturamento</label><div class="inp-row"><span class="inp-pre">%</span><input type="number" id="impostos" value="8" oninput="recalc()"></div></div>
+      <div class="inp-group"><label>Inadimplência</label><div class="inp-row"><span class="inp-pre">%</span><input type="number" id="inadimp" value="3" oninput="recalc()"></div></div>
+      <div class="inp-group"><label>Aluguel</label><div class="inp-row"><span class="inp-pre">R$</span><input type="number" id="aluguel" value="3000" oninput="recalc()"></div></div>
+      <div class="inp-group"><label>Folha de pagamento</label><div class="inp-row"><span class="inp-pre">R$</span><input type="number" id="folha" value="12000" oninput="recalc()"></div></div>
+      <div class="inp-group"><label>Outros fixos</label><div class="inp-row"><span class="inp-pre">R$</span><input type="number" id="outros_fixos" value="2000" oninput="recalc()"></div></div>
+      <div class="inp-group"><label>CMV (% do faturamento)</label><div class="inp-row"><span class="inp-pre">%</span><input type="number" id="cmv" value="25" oninput="recalc()"></div></div>
+      <div class="inp-group"><label>Comissões (% do faturamento)</label><div class="inp-row"><span class="inp-pre">%</span><input type="number" id="comissoes" value="5" oninput="recalc()"></div></div>
+      <div class="inp-group"><label>Investimento em IA/mês</label><div class="inp-row"><span class="inp-pre">R$</span><input type="number" id="invest_ia" value="300" oninput="recalc()"></div></div>
+      <div class="inp-group"><label>Meses de projeção</label><div class="inp-row"><span class="inp-pre">meses</span><input type="number" id="meses" value="6" min="3" max="12" oninput="recalc()"></div></div>
+    </div>
+    <button class="recalc-btn" onclick="recalc()">Atualizar projeção</button>
+  </div>
+
+  <div class="kpi-row" id="kpis-fluxo"></div>
+
+  <div class="table-wrap">
+    <table id="tabela-fluxo">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th id="th-meses"></th>
+        </tr>
+      </thead>
+      <tbody id="tbody-fluxo"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── ABA 2: CENÁRIOS ── -->
+<div id="tab-cenarios" class="content">
+  <div class="hint">Os cenários usam os dados configurados na aba Fluxo de Caixa. Ajuste as variações abaixo para simular diferentes situações.</div>
+  <div class="inputs-bar">
+    <div class="inputs-grid">
+      <div class="inp-group"><label>Pessimista — queda de faturamento</label><div class="inp-row"><span class="inp-pre">%</span><input type="number" id="pess_fat" value="15" oninput="recalcCenarios()"></div></div>
+      <div class="inp-group"><label>Pessimista — aumento de custos fixos</label><div class="inp-row"><span class="inp-pre">%</span><input type="number" id="pess_custo" value="10" oninput="recalcCenarios()"></div></div>
+      <div class="inp-group"><label>Otimista — crescimento de faturamento</label><div class="inp-row"><span class="inp-pre">%</span><input type="number" id="otim_fat" value="20" oninput="recalcCenarios()"></div></div>
+      <div class="inp-group"><label>Otimista — redução de custos variáveis</label><div class="inp-row"><span class="inp-pre">%</span><input type="number" id="otim_custo" value="15" oninput="recalcCenarios()"></div></div>
+    </div>
+  </div>
+  <div class="cenarios-grid" id="cenarios-grid"></div>
+</div>
+
+<!-- ── ABA 3: INDICADORES ── -->
+<div id="tab-indicadores" class="content">
+  <div class="hint">Indicadores calculados automaticamente com base nos dados do Fluxo de Caixa. Referência: mês 1 da projeção.</div>
+  <div class="indicadores-grid" id="indicadores-grid"></div>
+</div>
+
+<!-- ── ABA 4: PROMPT IA ── -->
+<div id="tab-prompt" class="content">
+  <div class="section-title">Prompt financeiro gerado automaticamente</div>
+  <div class="hint">Prompt criado com os seus dados reais. Copie e cole no ChatGPT, Claude ou Julius AI para fazer perguntas específicas sobre a sua situação financeira.</div>
+  <div class="prompt-box" id="prompt-ia"></div>
+  <button class="copy-btn" onclick="copyPromptIA()">Copiar prompt completo</button>
+</div>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'cenarios') recalcCenarios();
+}
+
+function fmt(v, sign = false) {
+  const abs = Math.abs(Math.round(v));
+  const str = 'R$\u00a0' + abs.toLocaleString('pt-BR');
+  if (sign) return (v < 0 ? '−\u00a0' : '') + str;
+  return str;
+}
+function pct(v) { return v.toFixed(1) + '%'; }
+
+function getData() {
+  return {
+    fat:     +document.getElementById('fat').value || 0,
+    cresc:   (+document.getElementById('cresc').value || 0) / 100,
+    imp:     (+document.getElementById('impostos').value || 0) / 100,
+    inadimp: (+document.getElementById('inadimp').value || 0) / 100,
+    aluguel: +document.getElementById('aluguel').value || 0,
+    folha:   +document.getElementById('folha').value || 0,
+    outFix:  +document.getElementById('outros_fixos').value || 0,
+    cmv:     (+document.getElementById('cmv').value || 0) / 100,
+    com:     (+document.getElementById('comissoes').value || 0) / 100,
+    ia:      +document.getElementById('invest_ia').value || 0,
+    meses:   Math.min(12, Math.max(3, +document.getElementById('meses').value || 6)),
+  };
+}
+
+function calcMes(d, m, fatMod=1, fixMod=1, varMod=1) {
+  const fat = d.fat * Math.pow(1 + d.cresc, m) * fatMod;
+  const impostos = fat * d.imp;
+  const inadimp = fat * d.inadimp;
+  const recLiq = fat - impostos - inadimp;
+  const fixos = (d.aluguel + d.folha + d.outFix) * fixMod;
+  const cmv = fat * d.cmv * varMod;
+  const comissoes = fat * d.com * varMod;
+  const ia = d.ia;
+  const lucro = recLiq - fixos - cmv - comissoes - ia;
+  return { fat, impostos, inadimp, recLiq, fixos, cmv, comissoes, ia, lucro };
+}
+
+function recalc() {
+  const d = getData();
+  const cols = [];
+  for (let m = 0; m < d.meses; m++) cols.push(calcMes(d, m));
+
+  // KPIs
+  const m1 = cols[0];
+  const lucroAcum = cols.reduce((a,c) => a + c.lucro, 0);
+  document.getElementById('kpis-fluxo').innerHTML = `
+    <div class="kpi"><div class="kpi-label">Fat. Mês 1</div><div class="kpi-value" style="color:var(--gold)">${fmt(m1.fat)}</div></div>
+    <div class="kpi"><div class="kpi-label">Receita Líq. M1</div><div class="kpi-value" style="color:var(--teal)">${fmt(m1.recLiq)}</div></div>
+    <div class="kpi"><div class="kpi-label">Lucro Mês 1</div><div class="kpi-value" style="${m1.lucro>=0?'color:var(--green)':'color:var(--red)'}">${fmt(m1.lucro,true)}</div></div>
+    <div class="kpi"><div class="kpi-label">Lucro Acumulado</div><div class="kpi-value" style="${lucroAcum>=0?'color:var(--green)':'color:var(--red)'}">${fmt(lucroAcum,true)}</div></div>
+  `;
+
+  // Table headers
+  const ths = cols.map((_,i) => `<th>Mês ${i+1}</th>`).join('');
+  document.getElementById('th-meses').outerHTML = ths;
+
+  // Rows
+  const rows = [
+    {label:'Faturamento Bruto', key:'fat', cls:'highlight'},
+    {label:'— Impostos', key:'impostos', neg:true},
+    {label:'— Inadimplência', key:'inadimp', neg:true},
+    {label:'= Receita Líquida', key:'recLiq', cls:'total-row'},
+    {label:'— Custos Fixos', key:'fixos', neg:true},
+    {label:'— CMV', key:'cmv', neg:true},
+    {label:'— Comissões', key:'comissoes', neg:true},
+    {label:'— Investimento IA', key:'ia', neg:true},
+    {label:'= Lucro Líquido', key:'lucro', cls:'total-row'},
+  ];
+  document.getElementById('tbody-fluxo').innerHTML = rows.map(r =>
+    `<tr class="${r.cls||''}"><td>${r.label}</td>${cols.map(c => {
+      const v = c[r.key];
+      const cls = r.key==='lucro'?(v>=0?'pos':'neg'):(r.neg?'':'');
+      return `<td class="${cls}">${r.key==='lucro'?fmt(v,true):fmt(v)}</td>`;
+    }).join('')}</tr>`
+  ).join('');
+
+  updateIndicadores(d, m1);
+  updatePrompt(d, m1, lucroAcum);
+}
+
+function updateIndicadores(d, m) {
+  const margemBruta = m.fat > 0 ? ((m.fat - m.cmv) / m.fat * 100) : 0;
+  const margemLiq = m.fat > 0 ? (m.lucro / m.fat * 100) : 0;
+  const ebitda = m.lucro + m.ia;
+  const fixos = m.aluguel + m.folha + m.outFix;
+  const margCont = 1 - d.cmv - d.com;
+  const pe = margCont > 0 ? fixos / margCont : 0;
+  const roiIA = d.ia > 0 ? (m.lucro / d.ia * 100) : 0;
+  const cobFixos = fixos > 0 ? (m.recLiq / fixos * 100) : 0;
+
+  const indic = [
+    {label:'Margem Bruta', value:pct(margemBruta), desc:'Faturamento menos CMV. Ideal > 40% para serviços.', cls: margemBruta>=40?'ok':margemBruta>=25?'warn':'bad'},
+    {label:'Margem Líquida', value:pct(margemLiq), desc:'Lucro sobre faturamento. Ideal > 10% para PMEs.', cls: margemLiq>=10?'ok':margemLiq>=5?'warn':'bad'},
+    {label:'EBITDA', value:fmt(ebitda), desc:'Geração de caixa operacional antes de impostos e depreciação.', cls: ebitda>0?'ok':'bad'},
+    {label:'Ponto de Equilíbrio', value:fmt(pe), desc:'Faturamento mínimo para cobrir todos os custos fixos.', cls: m.fat>=pe?'ok':'bad'},
+    {label:'ROI sobre IA', value:pct(roiIA), desc:`Retorno do lucro sobre investimento de ${fmt(d.ia)}/mês em IA.`, cls: roiIA>=100?'ok':roiIA>=0?'warn':'bad'},
+    {label:'Cobertura de Fixos', value:pct(cobFixos), desc:'Receita líquida sobre custos fixos. Ideal > 150%.', cls: cobFixos>=150?'ok':cobFixos>=100?'warn':'bad'},
+  ];
+  document.getElementById('indicadores-grid').innerHTML = indic.map(i =>
+    `<div class="indicador ${i.cls}"><div class="indicador-label">${i.label}</div><div class="indicador-value">${i.value}</div><div class="indicador-desc">${i.desc}</div></div>`
+  ).join('');
+}
+
+function recalcCenarios() {
+  const d = getData();
+  const pessF = 1 - (+document.getElementById('pess_fat').value||15)/100;
+  const pessC = 1 + (+document.getElementById('pess_custo').value||10)/100;
+  const otimF = 1 + (+document.getElementById('otim_fat').value||20)/100;
+  const otimV = 1 - (+document.getElementById('otim_custo').value||15)/100;
+
+  const cens = [
+    {id:'pessimista', label:'📉 Pessimista', fmod:pessF, fixmod:pessC, varmod:1},
+    {id:'base', label:'📊 Base (atual)', fmod:1, fixmod:1, varmod:1},
+    {id:'otimista', label:'📈 Otimista', fmod:otimF, fixmod:1, varmod:otimV},
+  ];
+
+  document.getElementById('cenarios-grid').innerHTML = cens.map(c => {
+    const cols = [];
+    for (let m=0;m<d.meses;m++) cols.push(calcMes(d,m,c.fmod,c.fixmod,c.varmod));
+    const total = cols.reduce((a,x)=>a+x.lucro,0);
+    const m1 = cols[0];
+    return `
+      <div class="cenario ${c.id}">
+        <div class="cenario-title">${c.label}</div>
+        <div class="cenario-row"><span>Fat. mês 1</span><span>${fmt(m1.fat)}</span></div>
+        <div class="cenario-row"><span>Receita líq.</span><span>${fmt(m1.recLiq)}</span></div>
+        <div class="cenario-row"><span>Custos fixos</span><span>${fmt(m1.fixos)}</span></div>
+        <div class="cenario-row"><span>Custos variáveis</span><span>${fmt(m1.cmv+m1.comissoes)}</span></div>
+        <div class="cenario-row"><span>Lucro mês 1</span><span class="${m1.lucro>=0?'pos':'neg'}">${fmt(m1.lucro,true)}</span></div>
+        <div class="cenario-total">
+          <span class="label">Lucro ${d.meses}M</span>
+          <span class="val">${fmt(total,true)}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function updatePrompt(d, m, lucroAcum) {
+  const margLiq = m.fat > 0 ? (m.lucro / m.fat * 100) : 0;
+  const fixos = m.aluguel + m.folha + m.outFix;
+  const margCont = 1 - d.cmv - d.com;
+  const pe = margCont > 0 ? fixos / margCont : 0;
+
+  const prompt = `Analise a situação financeira da minha empresa com base nos dados abaixo e me dê recomendações acionáveis.
+
+DADOS FINANCEIROS — MÊS BASE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Faturamento bruto: ${fmt(m.fat)}
+Impostos: ${fmt(m.impostos)} (${pct(d.imp*100)})
+Inadimplência: ${fmt(m.inadimp)} (${pct(d.inadimp*100)})
+Receita líquida: ${fmt(m.recLiq)}
+
+CUSTOS FIXOS: ${fmt(fixos)}
+• Aluguel: ${fmt(d.aluguel)}
+• Folha de pagamento: ${fmt(d.folha)}
+• Outros fixos: ${fmt(d.outFix)}
+
+CUSTOS VARIÁVEIS:
+• CMV: ${fmt(m.cmv)} (${pct(d.cmv*100)} do faturamento)
+• Comissões: ${fmt(m.comissoes)} (${pct(d.com*100)})
+• Investimento em IA: ${fmt(d.ia)}/mês
+
+RESULTADO:
+• Lucro líquido mês 1: ${fmt(m.lucro,true)}
+• Margem líquida: ${pct(margLiq)}
+• Ponto de equilíbrio: ${fmt(pe)}
+• Lucro acumulado (${d.meses} meses): ${fmt(lucroAcum,true)}
+• Crescimento mensal projetado: ${pct(d.cresc*100)}
+
+PERGUNTAS PARA ANÁLISE:
+1. Minha margem líquida de ${pct(margLiq)} está adequada para o meu setor?
+2. Quais são os 3 maiores consumidores de margem que devo atacar primeiro?
+3. Com esse ritmo de crescimento, quando vou dobrar o lucro atual?
+4. Qual é a primeira ação financeira que devo tomar esta semana?
+5. O investimento de ${fmt(d.ia)}/mês em IA está gerando retorno adequado com essa margem?
+
+Seja direto e prático — não quero teoria, quero decisões.`;
+
+  document.getElementById('prompt-ia').textContent = prompt;
+}
+
+function copyPromptIA() {
+  navigator.clipboard.writeText(document.getElementById('prompt-ia').textContent).then(() => {
+    const btn = event.target;
+    btn.textContent = '✓ Copiado!'; btn.classList.add('ok');
+    setTimeout(()=>{btn.textContent='Copiar prompt completo';btn.classList.remove('ok')},2500);
+  });
+}
+
+// Init
+recalc();
+recalcCenarios();
+</script>
+</body>
+</html>

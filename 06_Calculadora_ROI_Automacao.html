@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de ROI de Automação — Acelerador Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0d10;--surface:#13141a;--surface2:#1c1d26;--border:#222330;--border2:#2d2f42;
+  --teal:#2dd4bf;--teal-dim:rgba(45,212,191,.1);
+  --gold:#fbbf24;--gold-dim:rgba(251,191,36,.1);
+  --coral:#fb923c;--coral-dim:rgba(251,146,60,.1);
+  --blue:#60a5fa;--blue-dim:rgba(96,165,250,.1);
+  --green:#4ade80;--green-dim:rgba(74,222,128,.1);
+  --red:#f87171;--red-dim:rgba(248,113,113,.1);
+  --text:#e8e9f0;--text2:#7c7f96;--text3:#3d3f55;
+  --mono:'DM Mono',monospace;--title:'Syne',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:13px;line-height:1.6;min-height:100vh}
+
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:22px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.logo{font-family:var(--title);font-size:15px;font-weight:800;color:var(--gold);letter-spacing:-.02em}
+.logo span{color:var(--text2);font-weight:600}
+.badge{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:4px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2)}
+
+.layout{max-width:1000px;margin:0 auto;padding:40px 24px 80px;display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start}
+
+/* FORM PANEL */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.panel-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.panel-dot{width:8px;height:8px;border-radius:50%}
+.panel-title{font-family:var(--title);font-size:13px;font-weight:700;color:var(--text)}
+.panel-body{padding:24px}
+
+/* AREA TABS */
+.area-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:24px}
+.area-tab{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:8px 6px;border-radius:6px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);cursor:pointer;transition:all .15s;text-align:center}
+.area-tab.active-marketing{border-color:var(--coral);background:var(--coral-dim);color:var(--coral)}
+.area-tab.active-atendimento{border-color:var(--blue);background:var(--blue-dim);color:var(--blue)}
+.area-tab.active-financas{border-color:var(--gold);background:var(--gold-dim);color:var(--gold)}
+.area-tab.active-rh{border-color:var(--teal);background:var(--teal-dim);color:var(--teal)}
+
+/* FIELDS */
+.field-group{margin-bottom:20px}
+.field-group-title{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;color:var(--text2);margin-bottom:6px}
+.field-row{display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;overflow:hidden;transition:border-color .15s}
+.field-row:focus-within{border-color:var(--gold)}
+.field-prefix{padding:10px 12px;font-size:12px;color:var(--text2);border-right:1px solid var(--border2);background:var(--bg);white-space:nowrap}
+.field-row input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--mono);font-size:13px;padding:10px 12px}
+.field-row input::placeholder{color:var(--text3)}
+
+.calc-btn{width:100%;padding:14px;border-radius:8px;border:none;background:var(--gold);color:var(--bg);font-family:var(--title);font-size:13px;font-weight:700;cursor:pointer;transition:opacity .15s;margin-top:8px;letter-spacing:.02em}
+.calc-btn:hover{opacity:.9}
+.reset-btn{width:100%;padding:9px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:var(--mono);font-size:11px;cursor:pointer;margin-top:8px;transition:all .15s}
+.reset-btn:hover{border-color:var(--text2);color:var(--text)}
+
+/* RESULTS */
+.results-panel{position:sticky;top:24px}
+.result-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:12px}
+.result-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin-bottom:8px}
+.result-value{font-family:var(--title);font-size:28px;font-weight:800;line-height:1;margin-bottom:4px}
+.result-sub{font-size:11px;color:var(--text2)}
+
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.metric{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px}
+.metric-label{font-size:10px;color:var(--text2);margin-bottom:6px;letter-spacing:.04em;text-transform:uppercase}
+.metric-value{font-family:var(--title);font-size:18px;font-weight:700}
+
+.verdict{border-radius:10px;padding:16px 20px;border:1px solid}
+.verdict-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.verdict-text{font-size:13px;line-height:1.6}
+.verdict.excellent{background:var(--green-dim);border-color:rgba(74,222,128,.3);color:var(--green)}
+.verdict.moderate{background:var(--gold-dim);border-color:rgba(251,191,36,.3);color:var(--gold)}
+.verdict.negative{background:var(--red-dim);border-color:rgba(248,113,113,.3);color:var(--red)}
+.verdict.empty{background:var(--surface2);border-color:var(--border2);color:var(--text2)}
+
+.prompt-output{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:14px;font-size:11.5px;line-height:1.8;color:var(--text);white-space:pre-wrap;word-break:break-word;margin-top:8px;display:none}
+.copy-prompt-btn{width:100%;padding:9px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:var(--mono);font-size:11px;cursor:pointer;transition:all .15s;margin-top:8px;display:none}
+.copy-prompt-btn:hover{border-color:var(--teal);color:var(--teal)}
+.copy-prompt-btn.ok{border-color:var(--green);color:var(--green)}
+
+/* empty state */
+.empty-state{text-align:center;padding:48px 24px;color:var(--text3)}
+.empty-icon{font-size:40px;margin-bottom:12px}
+.empty-text{font-size:12px;line-height:1.8}
+
+@media(max-width:720px){.layout{grid-template-columns:1fr}.results-panel{position:static}.area-tabs{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Acelerador Digital <span>/ Calculadora de ROI</span></div>
+  <span class="badge">Objeto 06 · Saint Paul 2026</span>
+</div>
+
+<div class="layout">
+
+<!-- FORM -->
+<div>
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-dot" style="background:var(--gold)"></span>
+      <span class="panel-title">Dados do processo atual</span>
+    </div>
+    <div class="panel-body">
+
+      <div class="area-tabs">
+        <div class="area-tab" id="tab-marketing" onclick="setArea('marketing')">📣 Marketing</div>
+        <div class="area-tab" id="tab-atendimento" onclick="setArea('atendimento')">💬 Atendimento</div>
+        <div class="area-tab" id="tab-financas" onclick="setArea('financas')">📊 Finanças</div>
+        <div class="area-tab" id="tab-rh" onclick="setArea('rh')">👥 RH</div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title">1. Custo atual — o que você paga hoje</div>
+        <div class="field">
+          <label>Horas mensais gastas no processo manual</label>
+          <div class="field-row"><span class="field-prefix">h/mês</span><input type="number" id="horas" placeholder="ex: 20" min="0" oninput="calc()"></div>
+        </div>
+        <div class="field">
+          <label>Custo por hora do responsável (salário ÷ 160h)</label>
+          <div class="field-row"><span class="field-prefix">R$/h</span><input type="number" id="custo_hora" placeholder="ex: 25" min="0" oninput="calc()"></div>
+        </div>
+        <div class="field">
+          <label>Custo mensal estimado de erros e retrabalho</label>
+          <div class="field-row"><span class="field-prefix">R$</span><input type="number" id="custo_erros" placeholder="ex: 300" min="0" oninput="calc()"></div>
+        </div>
+        <div class="field">
+          <label>Impacto mensal no faturamento quando a área falha</label>
+          <div class="field-row"><span class="field-prefix">R$</span><input type="number" id="impacto" placeholder="ex: 500" min="0" oninput="calc()"></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title">2. Projeção com automação</div>
+        <div class="field">
+          <label>Redução esperada de horas com a automação</label>
+          <div class="field-row"><span class="field-prefix">%</span><input type="number" id="reducao" placeholder="ex: 70" min="0" max="100" oninput="calc()"></div>
+        </div>
+        <div class="field">
+          <label>Eliminação de erros e perdas estimada</label>
+          <div class="field-row"><span class="field-prefix">%</span><input type="number" id="reducao_erros" placeholder="ex: 80" min="0" max="100" oninput="calc()"></div>
+        </div>
+        <div class="field">
+          <label>Melhora estimada na conversão / faturamento</label>
+          <div class="field-row"><span class="field-prefix">R$</span><input type="number" id="ganho_adicional" placeholder="ex: 400" min="0" oninput="calc()"></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title">3. Investimento na automação</div>
+        <div class="field">
+          <label>Custo mensal da ferramenta de automação</label>
+          <div class="field-row"><span class="field-prefix">R$/mês</span><input type="number" id="custo_ferramenta" placeholder="ex: 99" min="0" oninput="calc()"></div>
+        </div>
+        <div class="field">
+          <label>Custo inicial de implementação (0 se você mesmo fez)</label>
+          <div class="field-row"><span class="field-prefix">R$</span><input type="number" id="custo_impl" placeholder="ex: 0" min="0" oninput="calc()"></div>
+        </div>
+      </div>
+
+      <button class="calc-btn" onclick="calc()">Calcular ROI</button>
+      <button class="reset-btn" onclick="reset()">Limpar campos</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results-panel">
+  <div id="results-empty" class="result-card">
+    <div class="empty-state">
+      <div class="empty-icon">📊</div>
+      <div class="empty-text">Preencha os dados ao lado<br>para calcular o ROI da automação.<br><br>Selecione a área e insira as horas,<br>custos e investimento necessário.</div>
+    </div>
+  </div>
+
+  <div id="results-main" style="display:none">
+    <div class="result-card">
+      <div class="result-label">ROI Líquido Mensal</div>
+      <div class="result-value" id="roi-liquido" style="color:var(--green)">—</div>
+      <div class="result-sub" id="roi-sub">economia após custo da ferramenta</div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="metric-label">Custo Atual/mês</div>
+        <div class="metric-value" id="m-custo" style="color:var(--red)">—</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Economia/mês</div>
+        <div class="metric-value" id="m-economia" style="color:var(--teal)">—</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Payback</div>
+        <div class="metric-value" id="m-payback" style="color:var(--gold)">—</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Economia Anual</div>
+        <div class="metric-value" id="m-anual" style="color:var(--green)">—</div>
+      </div>
+    </div>
+
+    <div id="verdict-box" class="verdict empty">
+      <div class="verdict-label">⚡ Veredicto</div>
+      <div class="verdict-text" id="verdict-text">—</div>
+    </div>
+
+    <div class="result-card" style="margin-top:12px">
+      <div class="result-label">🤖 Prompt gerado para ChatGPT / Claude</div>
+      <div id="prompt-output" class="prompt-output"></div>
+      <button id="copy-prompt-btn" class="copy-prompt-btn" onclick="copyGeneratedPrompt()">Copiar prompt</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+let currentArea = '';
+
+function setArea(area) {
+  currentArea = area;
+  document.querySelectorAll('.area-tab').forEach(t => {
+    t.className = 'area-tab';
+    if (t.id === 'tab-' + area) t.classList.add('active-' + area);
+  });
+  calc();
+}
+
+function fmt(v) {
+  return 'R$\u00a0' + Math.round(v).toLocaleString('pt-BR');
+}
+
+function calc() {
+  const horas = +document.getElementById('horas').value || 0;
+  const custoHora = +document.getElementById('custo_hora').value || 0;
+  const custoErros = +document.getElementById('custo_erros').value || 0;
+  const impacto = +document.getElementById('impacto').value || 0;
+  const reducao = (+document.getElementById('reducao').value || 0) / 100;
+  const reducaoErros = (+document.getElementById('reducao_erros').value || 0) / 100;
+  const ganhoAdicional = +document.getElementById('ganho_adicional').value || 0;
+  const custoFerramenta = +document.getElementById('custo_ferramenta').value || 0;
+  const custoImpl = +document.getElementById('custo_impl').value || 0;
+
+  if (!horas && !custoHora && !reducao) return;
+
+  const custoAtual = (horas * custoHora) + custoErros + impacto;
+  const economiaHoras = (horas * reducao) * custoHora;
+  const economiaErros = custoErros * reducaoErros;
+  const economiaTotalMes = economiaHoras + economiaErros + ganhoAdicional;
+  const roiLiquido = economiaTotalMes - custoFerramenta;
+  const payback = custoImpl > 0 ? (custoImpl / Math.max(roiLiquido, 1)) : 0;
+  const economiaAnual = roiLiquido * 12;
+
+  document.getElementById('results-empty').style.display = 'none';
+  document.getElementById('results-main').style.display = 'block';
+
+  document.getElementById('roi-liquido').textContent = fmt(roiLiquido);
+  document.getElementById('roi-liquido').style.color = roiLiquido >= 0 ? 'var(--green)' : 'var(--red)';
+
+  document.getElementById('m-custo').textContent = fmt(custoAtual);
+  document.getElementById('m-economia').textContent = fmt(economiaTotalMes);
+  document.getElementById('m-payback').textContent = custoImpl === 0 ? 'Imediato' : (payback < 1 ? '< 1 mês' : Math.ceil(payback) + ' meses');
+  document.getElementById('m-anual').textContent = fmt(economiaAnual);
+
+  // Verdict
+  const vb = document.getElementById('verdict-box');
+  const vt = document.getElementById('verdict-text');
+  const areaLabel = currentArea || 'automação';
+  if (roiLiquido >= 500) {
+    vb.className = 'verdict excellent';
+    vt.textContent = `ROI excelente. Esta automação de ${areaLabel} libera ${fmt(roiLiquido)}/mês no caixa. ${custoImpl === 0 ? 'Com implementação gratuita, o retorno é imediato.' : `Payback em ${Math.ceil(payback)} meses — implemente já.`}`;
+  } else if (roiLiquido >= 0) {
+    vb.className = 'verdict moderate';
+    vt.textContent = `ROI moderado. A automação cobre o custo da ferramenta com ${fmt(roiLiquido)}/mês de saldo positivo. Considere aumentar a redução de horas ou o ganho adicional para melhorar o retorno.`;
+  } else {
+    vb.className = 'verdict negative';
+    vt.textContent = `ROI negativo com os dados atuais. Revise: reduza o custo da ferramenta, aumente a % de redução de horas ou inclua ganho adicional de faturamento para tornar o investimento viável.`;
+  }
+
+  // Prompt
+  const areaName = {'marketing':'Marketing','atendimento':'Atendimento','financas':'Finanças','rh':'RH'}[currentArea] || 'Operações';
+  const prompt = `Analise o ROI da seguinte automação e me dê recomendações acionáveis.
+
+ÁREA: ${areaName}
+PROCESSO AUTOMATIZADO: [DESCREVA O PROCESSO ESPECÍFICO]
+
+SITUAÇÃO ATUAL (mensal):
+• Horas gastas: ${horas}h × R$${custoHora}/h = R$${Math.round(horas*custoHora)}
+• Custo de erros/retrabalho: R$${custoErros}
+• Impacto no faturamento por falhas: R$${impacto}
+• Custo atual total: ${fmt(custoAtual)}/mês
+
+PROJEÇÃO COM AUTOMAÇÃO:
+• Redução de horas: ${Math.round(reducao*100)}%
+• Eliminação de erros: ${Math.round(reducaoErros*100)}%
+• Ganho adicional de faturamento: R$${ganhoAdicional}/mês
+• Custo da ferramenta: R$${custoFerramenta}/mês
+• Custo de implementação: R$${custoImpl}
+
+RESULTADO CALCULADO:
+• Economia mensal projetada: ${fmt(economiaTotalMes)}
+• ROI líquido mensal: ${fmt(roiLiquido)}
+• Economia anual: ${fmt(economiaAnual)}
+• Payback: ${custoImpl === 0 ? 'Imediato' : Math.ceil(payback) + ' meses'}
+
+Com base nesses dados: (1) O investimento está adequado? (2) Quais ajustes maximizariam o ROI? (3) Existe algum risco que não está sendo considerado? (4) Qual é a próxima automação que devo implementar nessa área?`;
+
+  document.getElementById('prompt-output').textContent = prompt;
+  document.getElementById('prompt-output').style.display = 'block';
+  document.getElementById('copy-prompt-btn').style.display = 'block';
+}
+
+function copyGeneratedPrompt() {
+  const text = document.getElementById('prompt-output').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-prompt-btn');
+    btn.textContent = '✓ Prompt copiado!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = 'Copiar prompt'; btn.classList.remove('ok'); }, 2500);
+  });
+}
+
+function reset() {
+  ['horas','custo_hora','custo_erros','impacto','reducao','reducao_erros','ganho_adicional','custo_ferramenta','custo_impl'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('results-empty').style.display = 'block';
+  document.getElementById('results-main').style.display = 'none';
+}
+</script>
+</body>
+</html>
